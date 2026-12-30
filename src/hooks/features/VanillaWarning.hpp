@@ -5,10 +5,10 @@
 #include <Geode/modify/LevelEditorLayer.hpp>
 
 class $modify(VanillaModPlayLayer, PlayLayer) {
-    $override void prepareCreateObjectsFromSetup(gd::string& levelString);
+    $override void prepareCreateObjectsFromSetup(std::string& levelString);
 };
 
 class $modify(VanillaModLevelEditorLayer, LevelEditorLayer) {
-    $override void createObjectsFromSetup(gd::string& levelString);
-    $override gd::string getLevelString();
+    $override void createObjectsFromSetup(std::string& levelString);
+    $override std::string getLevelString();
 };

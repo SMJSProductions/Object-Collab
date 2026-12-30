@@ -18,7 +18,7 @@ namespace object_collab {
     class ObjectInfo;
 
     /// The pair of vectors GD uses to configure the properties. The void* vector will be nullptr to present not present and has a pointer when present.
-    using ObjectVectors = std::pair<gd::vector<gd::string>, gd::vector<void*>>;
+    using ObjectVectors = std::pair<std::vector<std::string>, std::vector<void*>>;
 
     class OBJC_API_DLL CustomObjectInterface {
         template<typename T> requires std::derived_from<T, GameObject>
@@ -374,7 +374,7 @@ namespace object_collab {
         /// @param layer The base game layer this object belongs to.
         /// @param uniqueID The unique ID of the trigger which spawned this trigger or this->m_uniqueID if triggered by the player.
         /// @param remapKeys The target group IDs which have to be swapped upon triggering. This is a nullptr if triggered by the player.
-        virtual void triggerObject(GJBaseGameLayer* layer, int uniqueID, const gd::vector<int>* remapKeys) override {
+        virtual void triggerObject(GJBaseGameLayer* layer, int uniqueID, const std::vector<int>* remapKeys) override {
             T::triggerObject(layer, uniqueID, remapKeys);
         }
 
@@ -388,7 +388,7 @@ namespace object_collab {
         /// @see GameObject::customObjectSetup
         /// @param values The values part of the properties map.
         /// @param exists The key existence part of the properties map.
-        virtual void customObjectSetup(gd::vector<gd::string>& values, gd::vector<void*>& exists) override {
+        virtual void customObjectSetup(std::vector<std::string>& values, std::vector<void*>& exists) override {
             const CustomProperties& properties = this->getCustomProperties();
             std::unordered_map<size_t, std::string> foundProperties;
 
@@ -416,9 +416,9 @@ namespace object_collab {
 
         /// Gets the raw save string of the object.
         /// @see GameObject::getSaveString
-        [[nodiscard]] virtual gd::string getSaveString(GJBaseGameLayer* layer) override {
+        [[nodiscard]] virtual std::string getSaveString(GJBaseGameLayer* layer) override {
             const CustomProperties& customProperties = this->getCustomProperties();
-            const gd::string saveString = T::getSaveString(layer);
+            const std::string saveString = T::getSaveString(layer);
             const std::vector<std::string_view> properties = CustomObjectInterface::split(saveString, ',');
             geode::utils::StringBuffer buffer;
 

@@ -135,7 +135,7 @@ void ModSpawnTrigger::postEditorInit() {
     this->setTriggerTextProperty(ModSpawnTrigger::TARGET_GROUP_ID, { 0, -3 });
 }
 
-void ModSpawnTrigger::triggerObject(GJBaseGameLayer* layer, const int uniqueID, const gd::vector<int>* remapKeys) {
+void ModSpawnTrigger::triggerObject(GJBaseGameLayer* layer, const int uniqueID, const std::vector<int>* remapKeys) {
     if (m_active) {
         CustomObject::triggerObject(layer, m_uniqueID, remapKeys);
     }

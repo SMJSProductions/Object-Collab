@@ -74,7 +74,7 @@ void ObjectAPI::registerObject(ObjectInfo info, Mod* mod) {
 bool ObjectAPI::unregisterObject(std::string_view objectID) {
     if (const std::optional<uint32_t> optionalNumericID = ObjectAPI::getCustomObjectNumericID(objectID)) {
         const uint32_t numericID = optionalNumericID.value();
-        gd::map<int, gd::string>& objectToolboxKeys = ObjectToolbox::sharedState()->m_allKeys;
+        std::map<int, std::string>& objectToolboxKeys = ObjectToolbox::sharedState()->m_allKeys;
         ModRegister& modRegister = MODS_REGISTER[std::string(objectID.substr(0, objectID.find('/')))];
 
         return LOOKUP_TABLE.erase(LOOKUP_TABLE.find(objectID)) != LOOKUP_TABLE.end() &&

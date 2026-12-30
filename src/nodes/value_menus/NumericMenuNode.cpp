@@ -32,7 +32,6 @@ bool NumericMenuNode::init(const Selected& selected, Popup* popup, NumericMenu& 
         nodes.emplace_back(this->getSlider(selected, popup, numericMenu, input, currentValue));
     } else {
         input->setString(std::move(currentStringValue));
-        input->setCallbackEnabled(true);
         input->setCallback([
             input,
             selected,

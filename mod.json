@@ -1,14 +1,14 @@
 {
-  "geode": "5.9.0",
+  "geode": "6.2.0",
   "gd": {
-    "win": "2.2081",
-    "android": "2.2081",
-    "mac": "2.2081",
-    "ios": "2.2081"
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091",
+    "ios": "2.2091"
   },
   "id": "smjs.object-collab",
   "name": "Object Collab",
-  "version": "v0.6.3",
+  "version": "v0.6.4",
   "developer": "SMJS",
   "description": "A framework for custom objects & object mod compatibility.",
   "links": {
@@ -27,9 +27,9 @@
     "api"
   ],
   "dependencies": {
-    "geode.node-ids": ">=v1.23.3",
-    "alphalaneous.level-storage-api": ">=v1.0.5",
-    "alphalaneous.editortab_api": ">=2.1.13"
+    "geode.node-ids": ">=v1.25.1",
+    "alphalaneous.level-storage-api": ">=v1.1.0",
+    "alphalaneous.editortab_api": ">=3.0.4"
   },
   "resources": {
     "sprites": [
