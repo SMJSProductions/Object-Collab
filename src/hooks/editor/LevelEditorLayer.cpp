@@ -1,10 +1,36 @@
 #include "LevelEditorLayer.hpp"
 #include <object_collab.hpp>
+#include <alphalaneous.level-storage-api/LevelStorageAPI.hpp>
 
 using namespace object_collab::prelude;
 using namespace geode::prelude;
 
-void ModLevelEditorLayer::createObjectsFromSetup(gd::string& setup) {
+std::string ModLevelEditorLayer::getLevelString() {
+    CCArray* objectsBackup = m_objects;
+    std::vector<CustomObjectInterface*> customObjects;
+
+    m_objects = CCArray::create();
+    m_objects->addObjectsFromArray(objectsBackup);
+
+    for (size_t i = 0; i < m_objects->count(); i++) {
+        if (CustomObjectInterface* object = typeinfo_cast<CustomObjectInterface*>(m_objects->objectAtIndex(i))) {
+            customObjects.emplace_back(object);
+            m_objects->removeObjectAtIndex(i--, false);
+        }
+    }
+
+    if (customObjects.empty()) {
+        alpha::level_storage::getSaveContainer(this, Mod::get()).clear();
+    } else {
+        CustomLevelData::save(this, customObjects);
+    }
+
+    std::string levelString = LevelEditorLayer::getLevelString();
+    m_objects = objectsBackup;
+    return levelString;
+}
+
+void ModLevelEditorLayer::createObjectsFromSetup(std::string& setup) {
     const CustomLevelData& customLevelData = CustomLevelData::load(this);
 
     for (const std::string_view object : customLevelData.getObjects()) {
@@ -28,7 +54,7 @@ void ModLevelEditorLayer::createObjectsFromSetup(gd::string& setup) {
     LevelEditorLayer::createObjectsFromSetup(setup);
 }
 
-CCArray* ModLevelEditorLayer::createObjectsFromString(const gd::string& str, const bool noUndo, const bool noLimit) {
+CCArray* ModLevelEditorLayer::createObjectsFromString(const std::string& str, const bool noUndo, const bool noLimit) {
     CCArrayExt<GameObject> objectList = LevelEditorLayer::createObjectsFromString(str, noUndo, noLimit);
 
     for (GameObject* object : objectList) {

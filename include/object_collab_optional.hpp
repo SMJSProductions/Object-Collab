@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Geode/loader/Dispatch.hpp>
+#include <Geode/loader/EventExport.hpp>
 #include "ObjectAPI.hpp"
 
 #define MY_MOD_ID "smjs.object-collab"
@@ -25,5 +25,5 @@ namespace object_collab {
 
     /// Gets the simplified register
     /// @warning Numeric IDs are subject to change between levels. It's not recommended to cache the output of this method.
-    inline geode::Result<OptionalRegister> getOptionalRegister() GEODE_EVENT_EXPORT(&getOptionalRegister, ());
+    GEODE_EVENT_EXPORT(geode::Result<OptionalRegister>, getOptionalRegister, (), ());
 }

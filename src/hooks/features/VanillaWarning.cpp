@@ -11,7 +11,7 @@ bool endsWithPlaceholder(const std::string_view levelString) {
     return levelString.ends_with(VANILLA_PLACEHOLDER);
 }
 
-gd::string& cleanLevel(gd::string& levelString) {
+std::string& cleanLevel(std::string& levelString) {
     if (endsWithPlaceholder(levelString)) {
         #ifdef GEODE_IS_ANDROID
             std::string androidLevelString = levelString;
@@ -26,15 +26,15 @@ gd::string& cleanLevel(gd::string& levelString) {
     return levelString;
 }
 
-void VanillaModPlayLayer::prepareCreateObjectsFromSetup(gd::string& levelString) {
+void VanillaModPlayLayer::prepareCreateObjectsFromSetup(std::string& levelString) {
     return PlayLayer::prepareCreateObjectsFromSetup(cleanLevel(levelString));
 }
 
-void VanillaModLevelEditorLayer::createObjectsFromSetup(gd::string& levelString) {
+void VanillaModLevelEditorLayer::createObjectsFromSetup(std::string& levelString) {
     return LevelEditorLayer::createObjectsFromSetup(cleanLevel(levelString));
 }
 
-gd::string VanillaModLevelEditorLayer::getLevelString() {
+std::string VanillaModLevelEditorLayer::getLevelString() {
     if (CustomLevelData::raw(this).size()) {
         std::string levelString = LevelEditorLayer::getLevelString();
 

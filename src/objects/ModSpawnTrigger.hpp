@@ -19,7 +19,7 @@ public:
     ModSpawnTrigger(object_collab::ObjectInfo* info);
     void postInit() override;
     void postEditorInit() override;
-    void triggerObject(GJBaseGameLayer* layer, const int uniqueID, const gd::vector<int>* remapKeys) override;
+    void triggerObject(GJBaseGameLayer* layer, const int uniqueID, const std::vector<int>* remapKeys) override;
     std::vector<std::string> getObjectDetails() override;
     void checkMod();
 };

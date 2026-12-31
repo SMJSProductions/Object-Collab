@@ -1,6 +1,5 @@
 #include "EditorPauseLayer.hpp"
 #include <object_collab.hpp>
-#include <alphalaneous.level-storage-api/include/LevelStorageAPI.hpp>
 
 using namespace object_collab::prelude;
 using namespace geode::prelude;
@@ -8,9 +7,13 @@ using namespace geode::prelude;
 bool ModEditorPauseLayer::init(LevelEditorLayer* layer) {
     if (!EditorPauseLayer::init(layer)) return false;
 
+    /*
     CCNode* infoMenu = this->getChildByID("info-menu");
+    if (!infoMenu) return false;
     CCNode* settingsMenu = this->getChildByID("settings-menu");
+    if (!settingsMenu) return false;
     CCNode* actionsMenu = this->getChildByID("actions-menu");
+    if (!actionsMenu) return false;
     ButtonSprite* buttonSprite = ButtonSprite::create("Copy\nC-Data", 50, 0, 0.4f, true, "goldFont.fnt", "GJ_button_04.png", 30);
     const float topY = infoMenu->getPositionY() + infoMenu->getContentHeight() * (1 - infoMenu->getAnchorPoint().y);
 
@@ -30,29 +33,6 @@ bool ModEditorPauseLayer::init(LevelEditorLayer* layer) {
     actionsMenu->updateLayout();
 
     return true;
-}
-
-void ModEditorPauseLayer::saveLevel() {
-    CCArray* objectsBackup = m_editorLayer->m_objects;
-    std::vector<CustomObjectInterface*> customObjects;
-
-    m_editorLayer->m_objects = CCArray::create();
-    m_editorLayer->m_objects->addObjectsFromArray(objectsBackup);
-
-    for (size_t i = 0; i < m_editorLayer->m_objects->count(); i++) {
-        if (CustomObjectInterface* object = typeinfo_cast<CustomObjectInterface*>(m_editorLayer->m_objects->objectAtIndex(i))) {
-            customObjects.emplace_back(object);
-            m_editorLayer->m_objects->removeObjectAtIndex(i--, false);
-        }
-    }
-
-    if (customObjects.empty()) {
-        alpha::level_storage::getSaveContainer(m_editorLayer, Mod::get()).clear();
-    } else {
-        CustomLevelData::save(m_editorLayer, customObjects);
-    }
-
-    EditorPauseLayer::saveLevel();
-
-    m_editorLayer->m_objects = objectsBackup;
+    */
+    return true;
 }

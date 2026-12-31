@@ -4,7 +4,7 @@
 using namespace object_collab::prelude;
 using namespace geode::prelude;
 
-void ModPlayLayer::prepareCreateObjectsFromSetup(gd::string& levelString) {
+void ModPlayLayer::prepareCreateObjectsFromSetup(std::string& levelString) {
     const CustomLevelData& customLevelData = CustomLevelData::load(this);
 
     for (const std::string_view object : customLevelData.getObjects()) {

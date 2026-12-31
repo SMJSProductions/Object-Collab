@@ -30,7 +30,6 @@ bool InputMenuNode::init(const Selected& selected, Popup* popup, InputMenu& inpu
     this->registerValue(input);
     input->setString(std::move(currentValue));
     input->setMaxCharCount(inputMenu.getMaxSize());
-    input->setCallbackEnabled(true);
     input->setCallback([selected, popup, onValue = inputMenu.releaseOnValue()](const std::string& value) mutable {
         if (onValue) onValue(value, selected, popup);
     });

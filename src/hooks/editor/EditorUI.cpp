@@ -1,6 +1,6 @@
 #include "EditorUI.hpp"
 #include <object_collab.hpp>
-#include <alphalaneous.editortab_api/include/EditorTabAPI.hpp>
+#include <alphalaneous.editortab_api/API.hpp>
 #include "../../nodes/EditorPopup.hpp"
 #include "../../utils/menuItemLocation.hpp"
 
@@ -9,6 +9,38 @@ using namespace alpha::editor_tabs;
 using namespace geode::prelude;
 using namespace object_collab::prelude;
 using namespace std::string_view_literals;
+
+static void injVanillaObjectStuff(editor_tabs::Mode* buildMode) {
+    constexpr std::array<const char*, 13> tabids = {"block", "outline", "slope", "hazard", "3d", "portal", "monster", "pixel", "collectible", "icon", "deco", "sawblade", "trigger"};
+    EditorUI* editorUI = ModEditorUI::getEarly();
+    if (!editorUI || !buildMode) return;
+    size_t injected = 0;
+
+    for (const auto& [key, info] : ObjectAPI::getRegister()) {
+        if (!info.getCustomEditorTab().empty()) continue;
+        auto tabIndex = static_cast<int>(info.getEditorTab());
+        if (tabIndex < 0 || tabIndex >= static_cast<int>(tabids.size())) continue;
+
+        editor_tabs::Tab* tab = buildMode->getTab(tabids[tabIndex]);
+        if (!tab) continue;
+
+        editor_tabs::EditorTab* tabNode = tab->getNode();
+        if (!tabNode || tabNode->isItemless()) continue;
+
+        CreateMenuItem* createMenuItem = editorUI->getCreateBtn(key, static_cast<int>(info.getEditorButtonColor()));
+        if (!createMenuItem) {
+            log::warn("failed to create editor button for  {}", key);
+            continue;
+        }
+
+        std::vector<CreateMenuItem*> currentItems = CCArrayExt<CreateMenuItem>(tabNode->getItems()).toVector();
+        auto where = object_collab_utils::menuItemLocation(currentItems, key, &info);
+        auto index = static_cast<unsigned int>(std::distance(currentItems.cbegin(), where));
+
+        tabNode->insertItem(createMenuItem, index);
+        injected++;
+    }
+}
 
 EditorUI* ModEditorUI::INSTANCE = nullptr;
 
@@ -38,33 +70,46 @@ bool ModEditorUI::init(LevelEditorLayer* editorLayer) {
         linkMenu->setPosition(this->getChildByID("position-slider")->getPosition() - ccp(0, 17));
     }
 
-    for (const std::pair<Mod*, TabInfo>& tab : EditorTabAPI::getRegister()) {
-        CreateTabIcon createTabIcon = tab.second.hasCreateTabIcon() ? tab.second.getCreateTabIcon() : [mod = tab.first] {
+    editor_tabs::Mode* buildMode = editor_tabs::getMode(editor_tabs::Build);
+    if (!buildMode) return true;
+    injVanillaObjectStuff(buildMode);
+
+    for (const std::pair<Mod*, TabInfo>& tabInfo : EditorTabAPI::getRegister()) {
+        const ZStringView tabID = tabInfo.second.getID();
+        CreateTabIcon createTabIcon = tabInfo.second.hasCreateTabIcon() ? tabInfo.second.getCreateTabIcon() : CreateTabIcon([mod = tabInfo.first]() -> CCNode* {
             return geode::createModLogo(mod);
-        };
-        ToggleTab toggleTab = tab.second.getToggleTab();
-        ReloadTab reloadTab = tab.second.getReloadTab();
+        });
+        CCNode* tabIcon = createTabIcon();
+        std::vector<Ref<CCNode>> nodes;
 
-        editor_tabs::addTab(
-            tab.second.getID(),
-            editor_tabs::BUILD,
-            [mod = tab.first, tabID = tab.second.getID()] -> CCNode* {
-                std::vector<Ref<CCNode>> nodes;
+        for (const auto& [key, info] : ObjectAPI::getModRegister(tabInfo.first)) {
+            if (info->getCustomEditorTab() == tabID) {
+                CreateMenuItem* createMenuItem = ModEditorUI::getEarly()->getCreateBtn(key, static_cast<int>(info->getEditorButtonColor()));
 
-                for (const auto& [key, info] : ObjectAPI::getModRegister(mod)) {
-                    if (info->getCustomEditorTab() == tabID) {
-                        CreateMenuItem* createMenuItem = ModEditorUI::getEarly()->getCreateBtn(key, static_cast<int>(info->getEditorButtonColor()));
+                nodes.insert(object_collab_utils::menuItemLocation<Ref<CCNode>>(nodes, key, info), createMenuItem);
+            }
+        }
 
-                        nodes.insert(object_collab_utils::menuItemLocation<Ref<CCNode>>(nodes, key, info), createMenuItem);
-                    }
-                }
+        auto tabIndex = static_cast<int>(buildMode->getAllTabs().size());
+        editor_tabs::EditorTab* tabNode = editor_tabs::EditorTab::create(nodes, tabIndex, true);
+        editor_tabs::Tab* createdTab = buildMode->createTab(tabID, tabNode, tabIcon);
 
-                return editor_tabs::createEditButtonBar(nodes);
-            },
-            std::move(createTabIcon),
-            std::move(toggleTab),
-            std::move(reloadTab)
-        );
+        if (tabInfo.second.hasToggleTab()) {
+            ToggleTab toggleTab = tabInfo.second.getToggleTab();
+
+            tabNode->addEventListener(editor_tabs::Tab::SwitchTabEvent(createdTab), [toggleTab, tabNode](bool show) {
+                toggleTab(show, tabNode);
+            });
+        }
+
+        if (tabInfo.second.hasReloadTab()) {
+            ReloadTab reloadTab = tabInfo.second.getReloadTab();
+
+            tabNode->addEventListener(editor_tabs::Tab::TabLoadedEvent(createdTab), [reloadTab](editor_tabs::EditorTab* node) {
+                reloadTab(node->getRows(), node->getColumns(), node);
+            });
+            reloadTab(tabNode->getRows(), tabNode->getColumns(), tabNode);
+        }
     }
 
     return true;
